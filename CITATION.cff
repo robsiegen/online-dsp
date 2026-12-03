@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this computational supplement and the accompanying paper; identify the commit used."
+title: "Computational Supplement to Algorithms and Lower Bounds for Online Demand Strip Packing"
+type: software
+authors:
+  - family-names: Hesse
+    given-names: Paul H.
+  - family-names: Jansen
+    given-names: Klaus
+  - family-names: van Stee
+    given-names: Rob
+  - family-names: Wambsganz
+    given-names: Corinna
+repository-code: "https://github.com/robsiegen/online-dsp"

@@ -1,0 +1,170 @@
+\section{An adaptive marker construction}
+\label{sec:dsp-marker-framework}
+
+We use the adaptive size separation and long-job continuation of
+Balogh et al.~\cite{balogh} on a common grid of test points.
+
+A batch of mass $m_j$ consists of
+$Nm_j$ unit-demand jobs, with $N$ tending to infinity through multiples of
+the mass denominators. An offline row is a sequence of jobs that fit
+end to end in the horizon. A packing into $NU$ rows bounds $\OPT$ by $NU$.
+Throughout, loads and row counts are divided by $N$. The area of the first batch alone grows linearly with $N$, so each tested prefix has unbounded optimum.
+An additive constant in $\ALG\le r\OPT+C$ contributes only $C/N$ to the
+normalized inequalities.
+
+\subsection{Rows and marker blocks}
+
+\begin{lemma}\label{lem:dsp-marker-slots}
+Suppose the nominal widths $w_0<\cdots<w_h$ form a divisibility chain.
+A collection of rows of integer capacities $a_b$ accommodates counts $M_j$ if and
+only if, for every $j$, the demand $\sum_{z=j}^h (w_z/w_j)M_z$ is at most
+$\sum_b\lfloor a_b/w_j\rfloor$.
+\end{lemma}
+\begin{proof}
+A row initially contains $\lfloor a_b/w_j\rfloor$ slots of width $w_j$. Pack in
+nonincreasing order of width, filling from the left in each row. Each previously
+packed job of width $w_z$ uses exactly $w_z/w_j$ such slots. Hence whenever a
+width-$w_j$ job remains, at least one row has room for it. Counting slots gives
+necessity as well. Rational normalized counts follow by common scaling.
+\end{proof}
+
+Write $H=K+1$ with $K$ odd. For the construction, scale the horizon to $[0,H]$. Let
+$u$ range in $(1,1+1/(8H^2))$. Put $p_0(u)=0$ and $p_H(u)=H$. For
+$1\le n<H/2$ put $p_n(u)=nu$ and $p_{H-n}(u)=H-nu$, and put
+$p_{H/2}(u)=H/2$. The $K$ interior points are strictly ordered.
+Consecutive gaps are at most $u$, and the two gaps adjacent to the midpoint
+are strictly shorter than $u$.
+
+\begin{lemma}\label{lem:dsp-marker-scale}
+For any finite list of nominal integer widths $w\le H/4$, a deterministic adversary
+can issue jobs of durations $wu$ and assign each job a block of $w$ consecutive
+interior marker indices. There is a common $\theta$ in the permitted scale interval
+such that every assigned marker lies strictly inside its job interval at scale
+$\theta$. Every job whose block is neither the first nor the last possible block
+has actual duration strictly less than $w\theta$.
+\end{lemma}
+\begin{proof}
+Maintain a nonempty open interval of possible final scales. Choose an interior
+scale $u$, offer duration $wu$ and observe the placement. If the job is flush with
+the left or right boundary, reduce the scale slightly. The first or last $w$ markers,
+respectively, are then strictly inside the job. Restrict the open interval to scales
+with this property, all less than $u$.
+
+For a job flush with neither boundary, we can increase the scale slightly and keep
+$w$ markers strictly inside it. If it already contains $w$ markers strictly, this
+follows by continuity. Otherwise, bracket its two endpoints by the markers on
+their outsides, allowing the two physical boundaries for this argument. At most
+$w$ successive gaps then span a distance at least $wu$. Equality is forced. The endpoints are themselves markers exactly $w$ indices apart, and all intervening
+gaps have length $u$. This entire segment belongs to one side of the midpoint.
+On the left, its initial marker moves into the interval when $u$ increases,
+and on the right its final marker moves into the interval. The entering marker
+is an interior marker because the job is flush with neither boundary. Together
+with the $w-1$ markers strictly between the endpoints this gives the block.
+Shrink the open interval about the increased scale, keeping its lower end above $u$.
+All earlier guarantees are retained by nesting. After finitely many arrivals take
+any $\theta$ in the remaining interval. Every job handled by increasing the scale
+has duration below $w\theta$. All choices of scale can be made rational, even
+when the algorithm uses irrational starting times, since each new admissible
+set contains an open interval.
+\end{proof}
+
+Let $e_j$ denote the fraction of batch $j$ assigned to one of the two outermost
+blocks. We may count every such job among the unrestricted jobs. At least
+$Nm_j(1-e_j)$ jobs of type $j$ have duration below $w_j\theta$.
+Averaging the loads at the first and last marker after batch $j$ gives
+$m_j e_j/2\le r U_j+o(1)$, where $U_j$ is the normalized number of
+ordinary rows from Lemma~\ref{lem:dsp-marker-slots} with capacity $K$ for all batches through $j$.
+More explicitly, $U_j$ is the maximum over $0\le i\le j$ of
+$\bigl(\sum_{z=i}^j(w_z/w_i)m_z\bigr)/\lfloor K/w_i\rfloor$.
+Thus in the limit $0\le e_j\le\min\{1,2rU_j/m_j\}$.
+
+\subsection{Offline witnesses for a marker test}\label{sec:dsp-marker-witness}
+For a prefix through batch $h$ and $1\le n\le H/2$, test the mean load of the
+assigned blocks at marker indices $n$ and $H-n$. A witness specifies $S$ ordinary
+rows, $B$ rows with a final job and nominal residual capacity $n-1$, and $D$
+rows with a final job and nominal residual capacity $n$. First consider special rows that use
+only jobs certified shorter than $w_j\theta$, and $D=0$ at the midpoint.
+Let $s_j$ be the mass of type $j$ packed in the $D$ rows. The exact feasibility
+conditions are $0\le s_j\le m_j(1-e_j)$ and, for $0\le j\le h$,
+\[
+\begin{aligned}
+ \sum_{z=j}^h (w_z/w_j)s_z &\le D\lfloor n/w_j\rfloor,\\
+ \sum_{z=j}^h (w_z/w_j)(m_z-s_z)&\le
+ S\lfloor K/w_j\rfloor+B\lfloor(n-1)/w_j\rfloor .
+\end{aligned}
+\]
+Here an unused type may have $s_j=0$ throughout a test. Lemma~\ref{lem:dsp-marker-slots}
+produces the two nominal packings. Every ordinary row has actual occupied length
+less than $H$. For $n<H/2$, the ordinary residual rows use less than $n\theta$,
+and every special residual row uses strictly less than $n\theta$ because all
+of its jobs are shorter than their nominal widths times $\theta$. Choose one
+residual length $t$ strictly below $n\theta$ and above all these occupied lengths.
+At the midpoint choose $t<H/2$ in the same way using only residual capacity $n-1$.
+For empty residual rows one can take any sufficiently small positive $t$ when
+no other residual length is required. Append jobs of duration $H-t$, one per
+residual row. Every new job covers both tested points. The resulting bound on
+the mean normalized load of the prefix is
+$r(S+B+D)-B-D+o(1)$.
+
+\paragraph{Using the first job in a row.}
+The adversary can strengthen Lemma~\ref{lem:dsp-marker-scale} at no cost. After each offer
+at scale $u$, choose the next open interval $J$ small enough to satisfy
+$H\,\mathrm{diam}(J)<\mathrm{dist}(u,J)$. This is possible on either chosen
+side of $u$. If the earliest job in a row was handled by increasing the scale,
+its shortfall from $w\theta$ exceeds $\mathrm{dist}(u,J)$. For every later job
+the error per unit of nominal width is at most $\mathrm{diam}(J)$. Thus a row
+of total nominal width $n\le H$ whose earliest job has this shortfall has
+actual occupied length strictly below $n\theta$, regardless of all later jobs.
+
+In particular, a special row may specify integer multiplicities
+$(a_0,\ldots,a_h)$ with $\sum_j a_jw_j=n$. Let $i$ be its first nonzero
+index. Reserve $a_i$ certified shorter jobs of type $i$ for this row.
+All jobs of subsequent types are eligible to fill its other positions, since
+the batches arrive in order. For example, at $n=6$ a certified shorter width-two job and a later
+width-four job can share the same special row, even when the latter has
+duration greater than $4\theta$. Among the reserved jobs of type $i$, whichever
+arrived earliest has the required shortfall. Each row pattern has a rational multiplicity. Add the total and reserved
+jobs separately for every type, and check the ordinary and regular
+residual rows for all remaining jobs using
+Lemma~\ref{lem:dsp-marker-slots}. Reserving the smaller
+jobs first leaves enough eligible jobs for all unrestricted slots.
+
+\paragraph{Interpolation and integral inputs.}
+A test can cover a box of values of $e$. Give a feasible fractional witness at
+each corner, interpolating their row patterns with any nonnegative weights
+having the desired barycentre. The job counts, supplies of shorter jobs and
+row counts combine linearly. Thus any affine function $a+\sum b_j e_j$ above
+the witness costs at all corners bounds the tested load throughout the box.
+It suffices to vary those coordinates whose shorter jobs are used.
+
+For precision, take a subsequence on which the normalized counts of every assigned
+block converge along the full sequence of batches. There are finitely many such
+counts. For their limiting endpoint fractions, take the indicated combination of
+rational corner packings. Each has finitely many row patterns. Round the scaled
+number of copies of each pattern up to an integer. The number of additional rows
+is bounded independently of $N$. A discrepancy of $o(N)$ between limiting and
+actual supplies can be handled by deleting surplus entries and giving unmatched
+jobs separate rows. In particular only $o(N)$ designated short entries can be
+missing. Choose $t$ after the actual jobs have been assigned to residual rows.
+The normalized cap follows on passing to the limit. Every test is a possible
+continuation of its own prefix, regardless of which later batches are used to
+select the case of the proof.
+
+\subsection{Combining the marker inequalities}\label{sec:dsp-marker-charge}
+A test $t$ has prefix $h_t$, marker $n_t$, weight $\lambda_t>0$, and cap
+$a_t+\sum_j b_{tj}e_j$. Index a possible block of type $j$ by
+$s\in\{0,\ldots,K-w_j\}$, so its indices are $s+1,\ldots,s+w_j$.
+For this block, sum, over all tests with $h_t\ge j$, half the weight times the number
+of the two tested markers in the block, counting a repeated midpoint twice.
+For either outermost block also subtract $\sum_t\lambda_t b_{tj}/m_j$.
+Call the resulting coefficient $c_j(s)$. Let $E_j$ be its minimum over the two
+outermost blocks and $I_j$ its minimum over the other blocks. If a box specifies
+$l_j\le e_j\le u_j$, the weighted inequalities imply
+\begin{equation}\label{eq:dsp-marker-charge}
+ \sum_j m_j \min_{v\in\{l_j,u_j\}}\{vE_j+(1-v)I_j\}
+ \ \le\ \sum_t \lambda_t a_t .
+\end{equation}
+Indeed, each phase contributes at least its term on the left, since a fraction
+$e_j$ of its mass has an outermost block. A positive left-minus-right difference
+contradicts the assumed guarantee.
+
