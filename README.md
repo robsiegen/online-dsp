@@ -67,4 +67,6 @@ From `best-deterministic-bound`, run `tectonic -X compile main.tex --outdir .`, 
 
 ## Citation
 
-The repository includes `CITATION.cff` metadata. When preparing a public citation, identify the exact commit or release used and provide an accessible archive or repository URL.
+Use [CITATION.bib](CITATION.bib) for an authorless `@misc` reference compatible with standard BibTeX styles such as `plain`. It cites the fixed repository version [0eb5cae](https://github.com/robsiegen/online-dsp/tree/0eb5cae974c361ddeb59b76f68f664c7f95cfae7), which contains the revised documentation, code, and data. The later citation-metadata commit does not change those results.
+
+`CITATION.cff` supplies the same commit, version, date, and URL for citation tools; Paul Hesse's given name is corrected there. GitHub's generated software entry may use `@software`; use `CITATION.bib` with styles that do not define that entry type.

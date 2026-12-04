@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this computational supplement and the accompanying paper; identify the commit used."
+message: "Use CITATION.bib for the authorless, commit-specific BibTeX @misc citation. Cite the accompanying paper separately."
 title: "Computational Supplement to Algorithms and Lower Bounds for Online Demand Strip Packing"
 type: software
 authors:
@@ -12,3 +12,7 @@ authors:
   - family-names: Wambsganz
     given-names: Corinna
 repository-code: "https://github.com/robsiegen/online-dsp"
+commit: "0eb5cae974c361ddeb59b76f68f664c7f95cfae7"
+version: "0eb5cae974c361ddeb59b76f68f664c7f95cfae7"
+date-released: "2026-12-04"
+url: "https://github.com/robsiegen/online-dsp/tree/0eb5cae974c361ddeb59b76f68f664c7f95cfae7"
