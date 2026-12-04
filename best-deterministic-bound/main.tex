@@ -17,43 +17,28 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 
 \setlength{\emergencystretch}{2em}
-\title{A Computer-Assisted Lower Bound for\\Online Demand Strip Packing}
-\author{\begin{tabular}{@{}c@{\qquad}c@{}}
-  Paul H.~Hesse\({}^{1}\) & Klaus Jansen\({}^{2}\) \\
-  Rob van Stee\({}^{1}\) & Corinna Wambsganz\({}^{2}\)
-  \end{tabular}\\[0.6em]
-  {\small \({}^{1}\)University of Siegen, Germany}\\
-  {\small \({}^{2}\)University of Kiel, Germany}}
-\date{}
+\title{Computational Results for\\Online Demand Strip Packing}
+\author{}
+\date{Repository documentation\\4 December 2026}
 \hypersetup{
-  pdftitle={A Computer-Assisted Lower Bound for Online Demand Strip Packing},
-  pdfauthor={Paul H. Hesse, Klaus Jansen, Rob van Stee, Corinna Wambsganz}}
+  pdftitle={Computational Results for Online Demand Strip Packing},
+  pdfauthor={}}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a deterministic asymptotic lower bound of $1.3445154$ for
-online demand strip packing with unit demands. The geometric
-construction and its reduction to a finite certificate are proved
-below. The accompanying exact rational certificate has 24 cases
-and 2,035 weighted tests. This note records the stronger computational
-result separately from the paper's complete hand proof of $4/3$.
+This supplement describes the exact calculations accompanying
+\emph{Algorithms and Lower Bounds for Online Demand Strip Packing}.
+It covers the randomized upper bound $1.469308$, the deterministic
+lower bound $1.3445154$, the randomized lower bound above
+$1.315072694203$, and independent arithmetic checks for the
+upper-bound analyses. It identifies the data and verifiers for each
+result and explains their relationship to the paper. The detailed
+proof develops the stronger deterministic lower bound, which is
+recorded here separately from the paper's simpler $4/3$ proof.
 \end{abstract}
 
-\section{Model and guarantee}
-A finite input reveals jobs one at a time. Job $j$ has duration
-$w_j\in(0,1]$ and demand one. On arrival a deterministic online
-algorithm chooses an irrevocable start $s_j\in[0,1-w_j]$.
-The job occupies $[s_j,s_j+w_j)$. The load at $t$ is the number
-of job intervals containing $t$, and the peak is its maximum
-over $0\le t<1$. Write $\ALG$ for the algorithm's peak and
-$\OPT$ for the minimum peak when all jobs are known in advance.
-The asymptotic competitive ratio is the infimum of $r$ for which
-an input-independent constant $C$ satisfies
-$\ALG\le r\OPT+C$ for every input.
-Our adversary chooses each duration after observing earlier starts.
-All jobs have unit demand, so the resulting lower bound also applies
-when unequal demands in $(0,1]$ are allowed.
+\input{repository-overview}
 
 \input{marker-framework}
 \section{The seven-batch certificate}
@@ -90,19 +75,39 @@ Any smaller asymptotic coefficient would also give such a guarantee,
 which proves the stated lower bound.
 \end{proof}
 
-\section{Reproducing the exact check}
-From the repository root, run
+\section{Reproducing the calculations}
+
+All commands below are run from the repository root with Python 3.9
+or later, without \texttt{-O}. Only the standard library is needed.
+To check the current randomized upper bound, the lower-bound
+certificates, and the independent arithmetic checks, run
+\begin{verbatim}
+python verify_all.py
+\end{verbatim}
+The runner stops if any verification fails. To include the earlier
+upper-bound constructions, use \texttt{python verify\_all.py --historical}.
+The two randomized certificates can also be checked separately:
+\begin{verbatim}
+python python/verify_main_profiles.py
+python python/verify_randomized_lower.py
+\end{verbatim}
+
+For only the stronger deterministic lower bound proved above, run
 \begin{verbatim}
 python python/lower_check.py python/lower_seven_refined.json
 \end{verbatim}
-The certificate stores rational row multiplicities, test weights,
+Its certificate stores rational row multiplicities, test weights,
 affine coefficients, and the full partition tree. The verifier
 recomputes corner costs from feasible row packings, checks both
 children of every split, and evaluates the weighted contradiction
 in exact fractions. It uses no numerical optimizer or floating-point
 acceptance condition. Its optional decimal output is only for
-readability. Run without optimization flags so every assertion in
-the repository's other verifiers also executes.
+readability.
+
+The computations described here correspond to repository commit
+\href{https://github.com/robsiegen/online-dsp/tree/fd993c548c1928f11c4f3bc937b8f5fbf1882d36}{\texttt{fd993c5}}.
+The file \path{MANIFEST.sha256} in that version records checksums
+for its files.
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -1,0 +1,157 @@
+\section{Purpose and scope}
+
+This document describes the computational supplement to
+\emph{Algorithms and Lower Bounds for Online Demand Strip Packing}.
+The repository supports several results: the current randomized upper
+bound, a stronger deterministic lower bound than the one proved by hand
+in the paper, a randomized lower bound, and independent arithmetic checks
+for the upper-bound analyses. Its main entry point is
+\url{https://github.com/robsiegen/online-dsp}.
+
+The roles of the paper and this supplement are different. The paper gives
+the algorithms, their analytical proofs, and the reductions of the
+randomized bounds to finite inequalities. It also gives a self-contained
+proof of the deterministic lower bound $4/3$. The repository supplies the
+exact data and programs for those finite inequalities. This document
+additionally develops the stronger deterministic lower bound
+$1.3445154$, whose detailed proof was omitted from the paper to retain
+the simpler $4/3$ argument. That is why the detailed proof below concerns
+one result, although the repository contains calculations for several.
+
+\subsection{Model and competitive measures}
+
+The time horizon is $[0,1]$. A finite input reveals jobs one at a time.
+Job $j$ has duration $w_j\in(0,1]$ and demand $h_j>0$. On its arrival,
+an online algorithm must irrevocably choose a start
+$s_j\in[0,1-w_j]$, placing it on the half-open interval
+$[s_j,s_j+w_j)$. The load at time $t$ is
+$\sum_{j:s_j\le t<s_j+w_j}h_j$; the peak load is its maximum over
+$0\le t<1$. Write $\ALG$ for the algorithm's peak and $\OPT$ for the
+minimum peak achievable when the entire input is known before any
+placement is chosen. A unit-demand input has $h_j=1$ for every job;
+a bounded-demand input has $0<h_j\le1$ for every job.
+
+An absolute competitive guarantee with coefficient $r$ means
+$\ALG\le r\OPT$ on every input. For bounded demands, the asymptotic
+competitive ratio is the infimum of the coefficients $r$ for which
+there is an input-independent constant $C$ such that
+$\ALG\le r\OPT+C$ on every input. For a randomized algorithm,
+replace $\ALG$ by its expectation over the algorithm's random choices.
+An oblivious adversary fixes the entire input before those choices;
+an adaptive adversary may select the next job after observing the
+preceding placements. The randomized guarantees discussed here use
+oblivious adversaries. The deterministic lower-bound construction below
+uses an adaptive adversary and unit demands.
+
+A certificate in this repository is a finite collection of rational
+data specifying inequalities and, where needed, feasible offline
+packings. Its verifier checks these claims using integers or exact
+fractions. Acceptance does not depend on a floating-point tolerance or
+an optimization solver. The analytical arguments connecting these
+finite claims to competitive guarantees are supplied by the paper
+and, for the stronger deterministic lower bound, by this document.
+
+\section{Results and computational evidence}
+
+\subsection{The current randomized upper bound}
+
+For bounded demands, the algorithm in the paper satisfies
+\[
+ \mathbb E\ALG
+ \le 1.469308\OPT+2\sqrt{802\OPT}+\frac{3243177}{26065}.
+\]
+It places jobs of duration greater than $1/401$ independently at random
+and assigns the remaining jobs by deterministic shelf rules. The data
+consist of 16 density charges and 48 probability vectors, covering
+duration categories $1/(q+1)<w\le1/q$ for $q=2,\ldots,49$.
+For categories $50,\ldots,400$, one formula based on equal subdivisions
+of the horizon supplies the probabilities.
+
+The file \path{python/profile_certificate.json} stores the common
+denominator $10^6$, the density numerators, and one half of each symmetric
+probability vector. The program \path{python/verify_main_profiles.py}
+checks nonnegativity, symmetry, normalization, all 8,519 finite profile
+inequalities, and the extension for all 351 remaining categories.
+The coefficient $146929/100000$ stored in the data is the bound for
+the tabulated categories in the paper's finite profile criterion.
+The extension adds at most $9/500000$, giving $1.469308$.
+The same program checks the displayed remainder constants.
+
+The field \texttt{Q=899} in the shared data belongs to an earlier
+construction. The current verifier uses $Q=400$ and does not use
+the earlier construction's bounding-interval families. The paper proves
+the reduction from arbitrary real durations to the finite criterion and
+the expected-deviation estimate needed to obtain a bound on peak load.
+
+\subsection{The stronger deterministic lower bound}
+
+The certificate \path{python/lower_seven_refined.json}, checked by
+\path{python/lower_check.py}, gives the deterministic asymptotic lower
+bound
+\[
+ \frac{6722577}{5000000}=1.3445154.
+\]
+It uses unit demands and seven batches selected adaptively. Its
+verification comprises 24 cases and 2,035 weighted tests. The verifier
+checks the case partition, feasible offline packings, and a strictly
+positive contradiction margin in every case. The next sections provide
+the geometric construction and explain how these finite checks imply
+the lower bound.
+
+This is the result whose detailed proof is additional to the paper.
+The paper's $4/3$ proof is self-contained and does not require this
+certificate or the older file \path{python/lower4_3.json}.
+
+\subsection{The randomized lower bound}
+
+The file \path{python/randomized_lower_certificate.json} describes a
+fixed family of inputs with unit demands for the randomized asymptotic
+lower bound. It has 926 input nodes and 3,099 offline row configurations;
+a row is a sequence of jobs placed end to end within the horizon.
+The program \path{python/verify_randomized_lower.py} checks the input
+tree, batch masses, weights, feasible offline packings, and the exact
+lower-bound quotient. That rational quotient lies strictly between
+$1.315072694203$ and $1.315072694204$.
+
+The family is fixed independently of the algorithm's random choices,
+so this is a lower bound against an oblivious adversary. Its proof in
+the paper explains the weighted input construction and extends the
+finite checks on integer starting times to arbitrary real starting
+times. It is separate from the adaptive deterministic construction
+developed below.
+
+\subsection{Independent arithmetic checks}
+
+The program \path{python/verify_upper_bounds_independently.py}
+provides a separate implementation of the profile inequalities and
+the equal-cell extension. It also checks rational enclosures for
+logarithms, affine inequalities at their breakpoints, and constants
+used in the other upper-bound analyses. These include the randomized
+absolute guarantee with coefficient below $3.182275$ for arbitrary
+positive demands, and the deterministic bounded-demand guarantee
+\[
+ \ALG\le\frac32\OPT+\frac{16}{5}\sqrt{1+\OPT}+24.
+\]
+These arithmetic checks supplement the analytical proofs in the paper;
+they do not independently establish the algorithms' competitive
+guarantees.
+
+\subsection{Historical calculations}
+
+Earlier profile constructions and intermediate deterministic
+lower-bound certificates remain available for reproducibility.
+In particular, \path{python/verify_randomized_profiles.py} and
+\path{python/verify_profile_improvement.py} concern earlier algorithms;
+the latter uses the additional data in
+\path{python/density_partitions.json}. They are not needed to reproduce
+the current $1.469308$ algorithm. The repository's
+\path{DATA.md} describes the data formats, and \path{VERIFICATION.md}
+records the checks and constants for both current and historical data.
+
+\paragraph{Scope of the detailed proof below.}
+For the remainder of this document, every job has demand one. Thus
+the load is simply the number of job intervals covering a point.
+The adversary chooses durations after observing a deterministic
+algorithm's previous placements. The resulting lower bound also
+applies when unequal demands in $(0,1]$ are allowed, because
+unit-demand inputs are included in that input class.

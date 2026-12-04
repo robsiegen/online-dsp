@@ -1,8 +1,8 @@
 # Online demand strip packing: computational supplement
 
-Exact data and reproducible calculations accompanying **Algorithms and Lower Bounds for Online Demand Strip Packing**, by Paul H. Hesse, Klaus Jansen, Rob van Stee, and Corinna Wambsganz.
+Exact data and reproducible calculations accompanying **Algorithms and Lower Bounds for Online Demand Strip Packing**, by Paul Hesse, Klaus Jansen, Rob van Stee, and Corinna Wambsganz.
 
-The paper contains the complete deterministic asymptotic lower-bound proof of **4/3**. The stronger computer-assisted bound **1.3445154** is documented separately in [the explanatory note](best-deterministic-bound/main.pdf), with its [LaTeX source](best-deterministic-bound/main.tex) and exact certificate below. The intermediate marker bounds remain here as historical calculations, rather than separate results in the paper.
+The [repository documentation](best-deterministic-bound/main.pdf), with its [LaTeX source](best-deterministic-bound/main.tex), explains all current results, their assumptions, the supporting data and verifiers, and their relationship to the paper. It also gives the detailed proof of the stronger deterministic lower bound **1.3445154**. That proof is additional to the paper, which contains a self-contained **4/3** proof. Earlier constructions remain here as historical calculations.
 
 ## Reproduce the calculations
 
@@ -61,9 +61,9 @@ The programs check finite arithmetic claims. The reductions from online algorith
 
 `lower4_3.json` records an earlier computer-assisted 4/3 construction. The paper now gives a different, self-contained hand proof that does not depend on this certificate. `lower43_32.json` and `lower255.json` record earlier four- and seven-batch certificates. `lower_three_refined.json`, `lower_four_refined.json`, and `lower_seven_refined.json` give ratios 1.335, 1.34378, and 1.3445154. The default marker verifier checks all six. Only the best computer-assisted bound is developed in the separate note.
 
-## Building the explanatory note
+## Building the repository documentation
 
-From `best-deterministic-bound`, run `tectonic -X compile main.tex --outdir .`, or use the standard LaTeX/BibTeX sequence. The note includes the full marker framework, seven-batch parameters, and the exact verification procedure.
+From `best-deterministic-bound`, run `tectonic -X compile main.tex --outdir .`, or use the standard LaTeX/BibTeX sequence. The document gives an overview of the repository's results and verification procedures, followed by the full marker framework and seven-batch lower-bound proof.
 
 ## Citation
 
