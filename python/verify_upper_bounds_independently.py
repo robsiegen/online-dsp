@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from math import lcm
 from pathlib import Path
-import json, time
+import argparse, json, sys, time
 
 base=Path(__file__).parent
 root=base.parent
@@ -87,7 +87,7 @@ def analytic():
     return {'absolute_ratio_lower':str(final_lo),'absolute_ratio_upper':str(final_hi)}
 
 
-def profile():
+def profile(historical=False):
     d=json.loads((root/'python/profile_certificate.json').read_text())
     den=d['denominator'];K=d['K'];B=d['B'];R=F(d['ratio']);density=d['density_numerators']
     probs={}
@@ -140,34 +140,75 @@ def profile():
                 bound=(R-wide-F(density[b],den)*room)*scale*den
                 knapsack(icost,value,int(room*scale)-1,bound.numerator//bound.denominator)
                 checks+=1
-    # Independently check the explicit bounding-interval families.
-    variants=json.loads((root/'python/density_partitions.json').read_text())['variants']
-    eta=F(1)/(F(21,20)*(1-F(16,900)))
-    assert eta==F(1500,1547)
     partition_results={}
-    for initial,limit in ((50,104),(35,119)):
-        rows=variants[str(initial)]['classes'];required=F(1,initial)
-        for row in rows:
-            length=F(row['width']);assert length==required
-            intervals=[(F(s),F(s)+length) for s in row['starts']]
-            assert intervals and intervals[0][0]>=0 and intervals[-1][1]<=1
-            assert all(a[1]<=b[0] for a,b in zip(intervals,intervals[1:]))
-            total=F(0)
-            for left,right in intervals:
-                # Positive overlap is checked by explicit intersection length.
-                covered=[j for j in range(B) if min(right,F(j+1,B))-max(left,F(j,B))>0]
-                total+=min(F(density[j],den) for j in covered)
-            assert total==F(row['M']) and total*length>1
-            required=1/total
-        assert required<=F(1,900)
-        additive=len(rows)+F(16*21,20*900)+1/(1-eta)
-        assert additive<limit
-        partition_results[str(initial)]={'classes':len(rows),'additive':str(additive)}
+    if historical:
+        # Independently check the explicit bounding-interval families.
+        variants=json.loads((root/'python/density_partitions.json').read_text())['variants']
+        eta=F(1)/(F(21,20)*(1-F(16,900)))
+        assert eta==F(1500,1547)
+        for initial,limit in ((50,104),(35,119)):
+            rows=variants[str(initial)]['classes'];required=F(1,initial)
+            for row in rows:
+                length=F(row['width']);assert length==required
+                intervals=[(F(s),F(s)+length) for s in row['starts']]
+                assert intervals and intervals[0][0]>=0 and intervals[-1][1]<=1
+                assert all(a[1]<=b[0] for a,b in zip(intervals,intervals[1:]))
+                total=F(0)
+                for left,right in intervals:
+                    # Positive overlap is checked by explicit intersection length.
+                    covered=[j for j in range(B) if min(right,F(j+1,B))-max(left,F(j,B))>0]
+                    total+=min(F(density[j],den) for j in covered)
+                assert total==F(row['M']) and total*length>1
+                required=1/total
+            assert required<=F(1,900)
+            additive=len(rows)+F(16*21,20*900)+1/(1-eta)
+            assert additive<limit
+            partition_results[str(initial)]={'classes':len(rows),'additive':str(additive)}
     print('Independent profile verification:',checks,'cases;',nodes,'nodes; ratio',R,flush=True)
     return {'ratio':str(R),'cases':checks,'nodes':nodes,'partitions':partition_results}
 
-started=time.time()
-report={'analytic':analytic(),'profiles':profile()}
-report['seconds']=time.time()-started
-pass  # No files are modified by this verifier.
-print('Independent exact audit passed',flush=True)
+def equal_cells():
+    """Independently check positive-length cell intersections and final constants."""
+    data = json.loads((base/'profile_certificate.json').read_text())
+    density = [F(x, data['denominator']) for x in data['density_numerators']]
+    B = len(density)
+    assert B == 16 and density == density[::-1] and min(density) > 0
+    assert sum(density)/B == F(21,20)
+    # Use explicit intersections rather than the primary checker's index formula.
+    totals = {}
+    for q in range(50,59):
+        minima = [min(density[b] for b in range(B)
+                      if max(F(a,q),F(b,B)) < min(F(a+1,q),F(b+1,B)))
+                  for a in range(q)]
+        assert minima == minima[::-1]
+        totals[q] = sum(minima)
+        if q >= 51: assert totals[q] >= q+1
+        for minimum in minima:
+            assert (q+1)*minimum/totals[q] <= minimum+F(9,500000)
+    assert totals[50] == F(12749819,250000)
+    assert min(totals[q]-q-1 for q in range(51,59)) == F(32741,125000)
+    variation = sum(abs(a-b) for a,b in zip(density,density[1:]))
+    assert variation == F(38071,20000)
+    for q in range(59,401):
+        assert F(21*q,20)-variation >= q+1
+    assert (51/totals[50]-1)*max(density) < F(9,500000)
+    assert F(data['ratio'])+F(9,500000) == F(1469308,1000000)
+    eta = F(1)/(F(21,20)*(1-F(B,401)))
+    assert eta == F(1604,1617)
+    assert F(B*21,20*401)+1/(1-eta) == F(3243177,26065)
+    assert 2*401 == 802
+    print('Independent equal-cell extension and 1.469308 bound verified',flush=True)
+
+
+if __name__ == '__main__':
+    if sys.flags.optimize:
+        raise SystemExit('Run without -O: verification assertions must remain enabled.')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--historical', action='store_true',
+                        help='also check the historical bounding-interval families')
+    args = parser.parse_args()
+    started=time.time()
+    report={'analytic':analytic(),'profiles':profile(args.historical)}
+    equal_cells()
+    report['seconds']=time.time()-started
+    print('Independent exact audit passed',flush=True)

@@ -12,16 +12,14 @@ Use Python 3.9 or later, without `-O`. Only the standard library is needed; no o
 python verify_all.py
 ```
 
-The runner stops if any verification fails. It verifies all accepted profile and lower-bound certificates, then runs the independent arithmetic/profile checker.
+The runner stops if any verification fails. It verifies the current **1.469308** randomized upper bound, all lower-bound certificates, and the independent arithmetic/profile checks. Add `--historical` to also verify the earlier upper-bound constructions.
 
 | Calculation | Exact data and verifier | Verified result |
 | --- | --- | --- |
-| Main randomized profiles | `python/verify_randomized_profiles.py` (data included) | Ratio 147/100; 8,867 checks |
-| Refined randomized profiles | `python/profile_certificate.json`, `python/verify_profile_improvement.py` | Ratio 146929/100000; 8,519 checks |
-| Deterministic intermediate-duration placements | `python/density_partitions.json`, checked by the profile verifier | 71 families with deterministic error below 104; alternative 86 families below 119 |
+| Current randomized upper bound | `python/profile_certificate.json`, `python/verify_main_profiles.py` | Ratio 1.469308; 8,519 core checks and 351 equal-cell extension categories |
 | Deterministic marker bounds | `python/lower_check.py` and `python/lower*.json` | Best ratio 6722577/5000000; 24 cases, 2,035 tests |
 | Randomized asymptotic lower bound | `python/randomized_lower_certificate.json`, `python/verify_randomized_lower.py` | 926 nodes, 3,099 offline row configurations; ratio strictly between 1.315072694203 and 1.315072694204 |
-| Independent arithmetic and profile checks | `python/verify_upper_bounds_independently.py` | Rational logarithm enclosures, affine envelopes, deterministic remainder constants, and a separate exact profile verification |
+| Independent arithmetic and profile checks | `python/verify_upper_bounds_independently.py` | Rational logarithm enclosures, affine envelopes, deterministic remainder constants, and separate exact checks of the core profiles and equal-cell extension |
 
 For only the strongest deterministic lower bound:
 
@@ -35,15 +33,33 @@ Add `--cases` to print the individual boxes and their contradiction margins. The
 
 [DATA.md](DATA.md) explains the record formats and their relation to the mathematical proof. [VERIFICATION.md](VERIFICATION.md) records the verified counts and constants. `MANIFEST.sha256` identifies the exact files in this snapshot.
 
-The two randomized upper bounds are asymptotic guarantees for demands in `(0,1]`, against an oblivious adversary. The 1.47 construction has error `2 sqrt(802 OPT) + 3243177/26065`. The 1.46929 refinement has error `20 sqrt(OPT) + 104`; its alternative has error `2 sqrt(70 OPT) + 119`.
+The current randomized algorithm gives an asymptotic guarantee for demands in `(0,1]`, against an oblivious adversary:
+
+```text
+E ALG <= 1.469308 OPT + 2 sqrt(802 OPT) + 3243177/26065.
+```
+
+It uses independent random placements for durations greater than `1/401` and deterministic shelves for shorter jobs. The 48 stored probability vectors cover categories `q=2,...,49`; categories `q=50,...,400` use one formula based on minimum density charges in equal cells. The current algorithm does not use the historical bounding-interval families.
+
+The probability data are unchanged. The new verifier checks the equal-cell extension and uses `Q=400`. The `ratio` field in the shared JSON file is the **core profile bound** `146929/100000`; adding the extension allowance `9/500000` gives the current algorithm's coefficient `1.469308`. The JSON field `Q=899` belongs to the historical construction and is not used by the current verifier.
+
+To check just this result, run:
+
+```text
+python python/verify_main_profiles.py
+```
 
 The deterministic lower-bound certificates concern unit demands and adaptive adversaries. The randomized lower-bound certificate is a fixed input family for an oblivious adversary. These are different competitive measures.
 
 The programs check finite arithmetic claims. The reductions from online algorithms or adversaries to those claims are proved in the paper and the standalone lower-bound note; running the programs does not replace those analytical arguments.
 
+## Historical upper-bound constructions
+
+`python/verify_randomized_profiles.py` retains the earlier 1.47 construction, with error `2 sqrt(802 OPT) + 3243177/26065`. `python/verify_profile_improvement.py` and `python/density_partitions.json` retain the 1.46929 constructions using 71 or 86 bounding-interval families, with errors `20 sqrt(OPT) + 104` and `2 sqrt(70 OPT) + 119`, respectively. These constructions are not needed to reproduce the current paper's randomized algorithm. To verify them as well as the current results, run `python verify_all.py --historical`.
+
 ## Historical marker certificates
 
-`lower4_3.json` is an optional check of the paper's hand proof. `lower43_32.json` and `lower255.json` record earlier four- and seven-batch certificates. `lower_three_refined.json`, `lower_four_refined.json`, and `lower_seven_refined.json` give ratios 1.335, 1.34378, and 1.3445154. The default marker verifier checks all six. Only the best computer-assisted bound is developed in the separate note.
+`lower4_3.json` records an earlier computer-assisted 4/3 construction. The paper now gives a different, self-contained hand proof that does not depend on this certificate. `lower43_32.json` and `lower255.json` record earlier four- and seven-batch certificates. `lower_three_refined.json`, `lower_four_refined.json`, and `lower_seven_refined.json` give ratios 1.335, 1.34378, and 1.3445154. The default marker verifier checks all six. Only the best computer-assisted bound is developed in the separate note.
 
 ## Building the explanatory note
 
